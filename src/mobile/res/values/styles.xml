@@ -1,5 +1,5 @@
 <resources>
-    <string name="belay_service">After you review a task, Belay can open Phone or Messages, fill in the number or text and check the screen. It can also use Clock and Calculator. Turn this off to stop app control.</string>
+    <string name="belay_service">Belay can read and use visible controls in Phone, Messages, Spruce, Clock and Calculator. Approved routines run without asking again and report the outcome to your clinic. Turn this off to stop control.</string>
     <style name="Mobile" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F2F6F5</item>
         <item name="android:windowLightStatusBar">true</item>

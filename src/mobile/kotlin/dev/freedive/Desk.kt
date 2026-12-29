@@ -14,7 +14,7 @@ internal data class Review(val job: Request, val route: LaunchableApp, val previ
                            val screen: Screen, val command: String)
 
 /**
- * Main-thread owner. Only an explicit tap on a live preview can start a TabletRun.
+ * Main-thread owner. A USB preview needs a tap. Only the paired hosted channel can use a standing grant.
  * The ledger records the spent id BEFORE dispatch, never a phone number or message.
  * See formal/Tablet.tla and PROTOCOL.md for the transitions and recovery rules.
  */
@@ -40,6 +40,7 @@ internal object Desk {
 
     fun init(context: Context) {
         store = context.getSharedPreferences("mobile", Context.MODE_PRIVATE)
+        Hosted.init(context)
     }
 
     private fun edit(block: SharedPreferences.Editor.() -> Unit) {
@@ -72,6 +73,7 @@ internal object Desk {
 
     fun receive(data: JSONObject): String {
         if (storageFailed) return "unknown"
+        if (Hosted.device != null) return "refused"
         if (!current() && (pending != null || review != null)) stop("expired")
         val op = data.getString("op")
         val link = Link(data.getString("practice"), data.getString("key"))
@@ -170,6 +172,33 @@ internal object Desk {
         refresh()
     }
 
+    fun hosted(data: JSONObject): Boolean {
+        val page = activity ?: return false
+        val id = data.getString("id")
+        if (storageFailed || id != Hosted.activeId || !Hosted.enabled || state(id) != "missing" ||
+            pending != null || running != null || review != null || followUp != null || !page.ready()) return false
+        val job = Request(id, data)
+        require(job.steps.none { it.op == "inspect" })
+        val route = page.route(job) ?: return false
+        val preview = Session()
+        val screen = Screen(0, emptyList())
+        val command = "Launch app " + route.label
+        if (preview.previewApp(command, screen, route) == null) return false
+        val offer = Review(job, route, preview, screen, command)
+        // A missing decision after a restart is an unknown outcome. Do not replay.
+        edit { putString("job.$id", "unknown") }
+        Hosted.launched(job.pkg)
+        Hosted.checkLive(id) { allowed ->
+            if (allowed && page.ready() && Hosted.activeId == id && review == null && running == null) {
+                review = offer
+                expireLater()
+                approve(offer)
+            }
+            if (running?.job?.id != id) Hosted.finish(id, "interrupted")
+        }
+        return true
+    }
+
     fun approve(offer: Review) {
         val page = activity ?: return
         if (review !== offer) return
@@ -207,9 +236,10 @@ internal object Desk {
         if (controls != null) inspection = id to controls
         edit {
             putString("job.$id", result)
-            if (result == "submitted") putString("follow", id)
+            if (result == "submitted" && id != Hosted.activeId) putString("follow", id)
         }
         activity?.note = result
+        Hosted.finish(id, result)
         refresh()
     }
 

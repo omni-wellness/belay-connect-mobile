@@ -2,21 +2,31 @@
 
 Teach Belay a task once, then run its saved steps on a clinic-owned Android tablet. The model can write the workflow. The tablet opens the app, uses its visible controls and checks the result. A routine can repeat those steps with fresh inputs without invoking a model.
 
-**Experimental USB preview for synthetic data.** A person reviews each new assignment on the tablet. This build does not connect to hosted Ask Belay. It includes a local Hermes plugin, a Belay workflow skill importer and a script-only routine. [What was tested](VERIFICATION.md) · [How it works](PROTOCOL.md) · [Authoring guide](adapter/tablet-author/SKILL.md)
+**Version 0.2 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. The hosted service and web changes are under review. The public app alone cannot enable them. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
+
+## Approve a routine once
+
+1. In a workspace with mobile support, a practice manager opens **Tools → Automations → Clinic tablet → Get pairing code**. On a dedicated device, enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**. Read the disclosure before enabling control.
+2. Enter the five-minute code in the app. Keep it out of chat. Match the tablet number to the one in Automations. Tap **Start routines** once. Keep the device secured, charged and unlocked with the app in front. This mode keeps the screen awake. It does not unlock the device, take over a different foreground app or run after force-stop.
+3. Ask Belay to prepare a routine using a known set of controls. For example, “Every weekday at 8 AM Eastern, open Samsung Calculator on our clinic tablet and check that the formula box is visible.” The model can save a parameterized draft using `office tablet propose`. Saving leaves it paused.
+4. In **Automations**, choose **Review tablet routine**. Verify the tablet, app, schedule, exact steps, account, destination and values. Choose **Approve routine and start schedule**. The existing worker starts each due occurrence without calling a model or requiring a new tap.
+5. Use **Pause** to suspend one schedule or **Revoke approval** to withdraw permission. **Pause routines** on the device suspends local pickup. **Stop Belay** interrupts current work. Inspect the destination before resuming an uncertain task. Disconnect in Automations when retiring a device.
+
+The first version supports one paired tablet per practice manager. An approval covers one fixed set of values. A different recipient, message, schedule or program needs a new proposal and approval. The same reusable definition can supply many proposals. A repeatedly checked conversation is a single workflow. Choosing a new contact from a live roster is outside that approval.
 
 ## One version, many requests
 
-The [Phone workflow](workflows/prepare-call.json) uses a number supplied for that run. It opens Samsung Phone, checks that the keypad is empty, presses the keys and verifies the displayed number. It leaves Call untouched. The [Messages example](workflows/prepare-text.json) stops if sign-in is required. The mobile build uses Android Accessibility for computer use. It requests no direct SMS, telephone, microphone, screenshot or internet access. Neither app needs an API integration.
+The [Phone workflow](workflows/prepare-call.json) uses a number supplied for that run. It opens Samsung Phone, checks that the keypad is empty, presses the keys and verifies the displayed number. It leaves Call untouched. The [Messages example](workflows/prepare-text.json) stops if sign-in is required. The mobile build uses Android Accessibility for computer use. It uses the network to reach Belay. It requests no direct SMS, telephone, microphone or screenshot access. Neither app needs an API integration.
 
 The [reply example](workflows/read-reply.json) keeps the choices in the workflow. For example, a clinic might ask for **1 to confirm** or **2 to cancel**. The workflow checks the clinic line and conversation, finds the exact outgoing reminder and classifies a single visible reply after it. It can return a confirmation request, cancellation request, opt-out request, no visible response or a need for review. It cannot change an appointment. A downstream owner must verify the correct appointment and authorization before any action.
 
 **Spruce is an example, not a verified integration.** Its sample selectors are placeholders. Use a dedicated test account and replace them with observed IDs. Never assume that a button exists, a thread is complete, a message arrived or a reply uniquely identifies a visit. Names, numbers, message text and credentials do not belong in saved workflows.
 
-## Try it on a dedicated tablet
+## Develop locally over USB
 
 Use Android 13 or later, a trusted USB computer with Android platform tools, JDK 17, SDK Platform 36, Build Tools 36.0.0 and Python 3.10+. Use one test tablet and one isolated host profile. USB debugging grants the host broad device access.
 
-1. Run `./gradlew installMobileDebug` for a new development installation. An existing APK signed by a different key requires its own update key. Do not uninstall to get around a signing mismatch.
+1. Use a device disconnected from hosted routines. Run `./gradlew installMobileDebug` for a new development installation. An existing APK signed by a different key requires its own update key. Do not uninstall to get around a signing mismatch.
 2. Open **Belay Connect Mobile**. Read the Android Accessibility disclosure. If you agree, enable the service under **Installed apps**. Return to the app. Keep it visible and unlocked for review.
 3. Authorize the USB computer on the tablet. From this checkout run the following. Tap **Connect** for the correct practice, then check the link.
 
@@ -54,7 +64,7 @@ Use one link location per device. If you already paired via the CLI, move its pr
 - Load `belay-mobile:tablet-author` with `skill_view`. The `tablet_save` tool checks the definition and returns its content hash. To discover controls, supply an approved inspection ending in `{"op":"inspect"}`, run it once, then call `tablet_controls`. This returns app-defined IDs and kinds only.
 - For an interactive run the trusted local host supplies `mobile/assigned.json` in the profile. It contains the four fields in the example above and must be owner-only (0600). `delegate_tablet` takes no model arguments. Use an isolated profile for each owner and do not allow a model terminal access to that profile or ADB.
 - For an approved routine the trusted host supplies `mobile/tablet.json` using the same format. Replace the file atomically when a new assignment is ready. No assignment means no work. Register the existing script with Hermes cron using `no_agent=True`, for example `hermes cron create "every 15m" --no-agent --script tablet.py --deliver local --name tablet`. Use the ordinary pause, resume and removal controls. A repeated ID cannot start a second action. An unchanged result is quiet. Check the receipt after a lost reply.
-- In Belay, load an owner-scoped `WorkflowSkill` snapshot through [from_skill](adapter/workflows.py) with its expected key, revision and digest. Use [MobileTools](adapter/mobile.py) as a local execution owner. Hosted practice scheduling and delivery require a reviewed transport and an approved production binding. This repository does not grant a model access to a clinic device over the internet.
+- In Belay, load an owner-scoped `WorkflowSkill` snapshot through [from_skill](adapter/workflows.py) with its expected key, revision and digest. Use [MobileTools](adapter/mobile.py) as a local execution owner. The USB tools cannot redeem or reuse a hosted approval. The Android release uses the hosted channel directly over HTTPS.
 
 [Security](.github/SECURITY.md) · [Physical test](qa/usb.py) · [Formal model](formal/Tablet.tla)
 

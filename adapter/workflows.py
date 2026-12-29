@@ -44,10 +44,13 @@ def validate(body):
     used, checks, written = set(), set(), set()
     for i, step in enumerate(steps):
         op = step["op"]
-        require(op in FIELDS and set(step) == FIELDS[op] | {"op"}, "step fields")
+        fields = FIELDS.get(op, set())
+        if op == "commit" and "readback" in step:
+            fields = fields | {"readback", "input"}
+        require(op in FIELDS and set(step) == fields | {"op"}, "step fields")
         if op in {"inspect", "match", "commit"}:
             require(i == len(steps) - 1, "terminal step")
-        for key in ("target", "after", "if"):
+        for key in ("target", "after", "if", "readback"):
             if key in step:
                 require(TARGET.fullmatch(step[key]), "selector")
         if "input" in step:
@@ -69,6 +72,10 @@ def validate(body):
                                                    for k, v in choices.items()), "choices")
         if op == "commit":
             require(checks and written <= checks, "check all inputs before submitting")
+            if "readback" in step:
+                require(step["input"] in written and checks - {step["input"]}, "check the destination")
+                require(step["readback"].startswith("id:") and all(
+                    step["readback"] != s.get("target") for s in steps), "independent readback")
         if op in {"dismiss", "block"}:
             require(i + 1 < len(steps) and "target" in steps[i+1], "missing next target")
     require(used == inputs.keys(), "unused input")

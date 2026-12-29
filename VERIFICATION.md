@@ -1,5 +1,20 @@
 # Verification record
 
+## 0.2 hosted routines · December 29, 2026 UTC
+
+A dedicated Samsung SM-X520 running Android 16 was connected through the real Accessibility service. The debug build used a temporary USB loopback route to the local Belay API. The browser ran the built Hub against the API, PostgreSQL, the normal worker and the pinned Hermes client. All identities and inputs were synthetic. The model responses were scripted.
+
+- An Ask proposed a Calculator check. A signed manager opened Automations, generated a pairing code, linked the Android app, reviewed the definition and approved a single schedule. An altered fingerprint, another owner, an already redeemed code and a stale approval were refused.
+- On two distinct due occurrences the Android app opened Calculator, found the formula control and returned to Belay Connect Mobile independently. A separate observer checked both foreground changes and the formula control. Neither occurrence created a model orchestration or required an approval tap. The harness advanced the due times.
+- The manager paused, resumed, revoked and disconnected the tablet. The ordinary resume path refused the revoked version. A separate run with a declared device transport fixture covered competing pickup, duplicate receipts and revocation during work.
+- In a separate native Ask, the real sandbox ran the tablet command to propose and list a paused routine. The server returned only a summary. The public mobile build and service each have a bounded two-occurrence protocol model. The mobile model explored 13,330 states and the hosted model explored 107.
+- Spruce reached its account screen. No provider account, live conversation, call, delivery, appointment change or patient data was used. The optional post-submit readback has not been validated in a messaging app. A successful app launch does not establish an ability to reach a contact.
+
+These checks cover a disposable local stack. Production HTTPS, mobile enrollment in a deployed clinic and real model judgment are unverified. The release build has no loopback option. It declares only the Internet permission. The user also has to enable Accessibility in Android settings.
+
+## 0.1 USB preview
+
+
 December 29, 2026 UTC · Android 16 · Samsung SM-X520 · synthetic tablet-demo practice · local USB
 
 The signed mobile 0.1.0 preview was installed on a physical tablet. The independent APK readback matched SHA-256 `33cd175b877aa5184496c7f858f772eaefef44a872b7a14a0afda3aedc327599`. No direct SMS or call permissions were declared.

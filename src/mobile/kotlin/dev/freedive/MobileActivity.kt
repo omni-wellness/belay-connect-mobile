@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -36,6 +37,7 @@ class MobileActivity : Activity() {
         super.onResume()
         Desk.interrupt()
         Desk.activity = this
+        Hosted.schedule()
         render()
     }
 
@@ -91,6 +93,8 @@ class MobileActivity : Activity() {
 
     internal fun render() {
         val practice = Desk.practice
+        if (Hosted.enabled) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val link = Desk.pending
         val offer = Desk.review
         val follow = Desk.followUp
@@ -110,13 +114,24 @@ class MobileActivity : Activity() {
             compoundDrawablePadding = dp(12)
         }
         row(heading, 0)
-        if (practice != null) label(practice, 15f, muted, top = 8)
+        if (practice != null && Hosted.device == null) label(practice, 15f, muted, top = 8)
         when {
             TabletControls.active == null -> {
                 title("Allow tablet control")
-                label("In Accessibility, open Installed apps and turn on Belay Connect Mobile. Then return here to review each request.")
+                label("In Accessibility, open Installed apps and turn on Belay Connect Mobile. Then return here to connect your clinic.")
                 action("Open Accessibility", primary = true) {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+            }
+            Hosted.device != null -> {
+                title(if (Hosted.enabled) "Routines are on" else "Tablet connected")
+                label("Tablet " + Hosted.device!!.takeLast(8), 18f, ink, true)
+                label("Keep the tablet plugged in and this screen open. Your clinic’s approved tasks can open apps, send messages or start calls without asking again. The screen stays awake while routines are on.")
+                if (Hosted.message.isNotEmpty()) label(Hosted.message, 16f, red, true)
+                if (Hosted.enabled) action("Pause routines", stop = true) { Hosted.enable(false) }
+                else {
+                    action("Start routines", primary = true) { Hosted.enable(true) }
+                    action("Disconnect tablet") { Hosted.disconnect() }
                 }
             }
             link != null -> {
@@ -165,6 +180,20 @@ class MobileActivity : Activity() {
                 if (outcome.isNotEmpty()) label(outcome, 17f, teal, true)
                 action("Disconnect") { note = ""; Desk.disconnect() }
             }
+        }
+        if (TabletControls.active != null && Hosted.device == null && link == null && offer == null && follow == null) {
+            label("Clinic routines", 20f, ink, true, 24)
+            label("Enter the code from Tools › Automations. Linking pauses USB control. Only connect to your clinic.")
+            if (Hosted.message.isNotEmpty()) label(Hosted.message, 16f, red, true)
+            val entry = EditText(this).apply {
+                hint = "Pairing code"
+                isSingleLine = true
+                isSaveEnabled = false
+                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            row(entry, 8)
+            action("Link clinic", primary = true) { Hosted.pair(entry.text.toString()) }
         }
         setContentView(ScrollView(this).apply {
             isFillViewport = true

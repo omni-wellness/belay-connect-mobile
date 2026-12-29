@@ -50,7 +50,7 @@ internal class Request(val id: String, data: JSONObject) {
             val item = instructions.getJSONObject(index)
             val op = item.getString("op")
             val target = item.optString("target")
-            val guard = item.optString("if", item.optString("after"))
+            val guard = item.optString("if", item.optString("after", item.optString("readback")))
             val name = item.optString("input")
             val mapping = item.optJSONObject("map") ?: item.optJSONObject("choices") ?: JSONObject()
             val entries = mapping.keys().asSequence().associateWith { mapping.getString(it) }
@@ -59,6 +59,7 @@ internal class Request(val id: String, data: JSONObject) {
             if (op in setOf("dismiss","block","match")) require(guard.plain())
             if (op in setOf("keys","fill","select","expect","match")) require(inputs.has(name))
             if (op in setOf("match", "commit", "inspect")) require(index == instructions.length() - 1)
+            if (op == "commit" && guard.isNotEmpty()) require(guard.startsWith("id:") && inputs.has(name))
             if (op == "match") require(entries.size in 1..12 && guard != target)
             if (op == "keys") require(values.getString(name).all { it.toString() in entries })
             Instruction(op, target, guard, values.optString(name), inputs.optString(name) == "phone", entries)

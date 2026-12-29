@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="Belay Connect Mobile" android:icon="@drawable/belay"
         android:theme="@style/Mobile" tools:replace="android:label,android:theme,android:icon">
         <activity android:name=".MainActivity" tools:node="remove"/>

@@ -43,6 +43,7 @@ RESULTS = {
     "reported_done": "Staff reported completion.",
     "not_done": "Staff reported the action did not go through.",
     "follow_up": "Staff requested follow-up.",
+    "submission_seen": "The app shows the new item. Delivery is unconfirmed.",
     "submitted": "The button was pressed. Verify the outcome in the app.",
     "blocked": "The expected controls were unavailable. Check the tablet for partial input.",
     "occupied": "Existing input was left untouched.",

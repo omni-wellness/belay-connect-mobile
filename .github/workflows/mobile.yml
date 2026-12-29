@@ -24,7 +24,7 @@ jobs:
           apk=$(find build/outputs/apk/mobile/release -name '*.apk' -print -quit)
           permissions=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$apk")
           echo "$permissions"
-          ! grep -q 'uses-permission:' <<< "$permissions"
+          test "$(grep 'uses-permission:' <<< "$permissions")" = "uses-permission: name='android.permission.INTERNET'"
           for file in NOTICE LICENSE.md LICENSE.freedive; do
             unzip -p "$apk" "assets/licenses/$file" | cmp "$file" -
           done

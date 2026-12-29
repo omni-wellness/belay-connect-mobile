@@ -32,6 +32,7 @@ internal class TabletRun(
     private var typed = 0
     private var committing = false
     private var window = -1
+    private var authorizedStep = -1
     private val guards = mutableListOf<Instruction>()
     private val main = Handler(Looper.getMainLooper())
     private val deadline = SystemClock.elapsedRealtime() + 30000
@@ -74,7 +75,7 @@ internal class TabletRun(
     }
 
     private fun tick() {
-        if (!valid()) return finish("blocked")
+        if (!valid()) return finish(if (committing) "unknown" else "blocked")
         val root = access.root()
         if (root == null || root.packageName?.toString() != job.pkg) {
             if (phase == Phase.OPEN && (root == null || root.packageName?.toString() == context.packageName)) return later()
@@ -99,8 +100,30 @@ internal class TabletRun(
         fun guarded() = guards.all { g ->
             one(g.target)?.let { ready(it) && it.matches(g.target) && !it.isShowingHintText && g.equal(it.words) } == true
         }
+        // A pressed button alone proves no outcome. Observe a new matching item on
+        // the same screen, with the other identity guards intact, without pressing again.
+        if (committing) {
+            if (!guarded()) return finish("unknown")
+            val final = job.steps.last()
+            val proof = nodes.filter { it.matches(final.guard) && final.equal(it.words) }
+            if (proof.isEmpty()) return later()
+            val found = proof.singleOrNull() ?: return finish("unknown")
+            if (!ready(found) || found.isEditable || !found.matches(final.guard) || !final.equal(found.words) ||
+                !guarded()) return finish("unknown")
+            return finish("submission_seen")
+        }
         if (!guarded()) return stop()
         val step = job.steps.getOrNull(index) ?: return finish(if (guards.isEmpty()) "opened" else "verified")
+        if (job.id == Hosted.activeId && authorizedStep != index &&
+            step.op in setOf("tap", "dismiss", "fill", "keys", "select", "commit") &&
+            (step.op != "commit" || phase == Phase.COMMIT)) {
+            return Hosted.checkLive(job.id) { ok ->
+                if (!ok || !valid()) stop() else {
+                    authorizedStep = index
+                    later(0)
+                }
+            }
+        }
         if (step.op == "inspect") {
             // Developer-assigned view IDs and control capabilities only. No text or content descriptions.
             val fields = nodes.mapNotNull {
@@ -182,8 +205,18 @@ internal class TabletRun(
                 }
                 val label = node.words
                 check(guarded() && ready(node) && node.isClickable && node.matches(step.target) && label == node.words)
+                val verify = step.op == "commit" && step.guard.isNotEmpty()
+                if (verify) {
+                    // A pre-existing identical item cannot supply fresh evidence.
+                    if (nodes.any { it.matches(step.guard) && step.equal(it.words) }) return finish("occupied")
+                    val changed = guards.filter { it.value == step.value && one(it.target)?.isEditable == true }
+                    check(changed.size == 1 && guards.any { it.value != step.value })
+                    check(guarded() && ready(node) && node.matches(step.target))
+                    guards.removeAll(changed.toSet())
+                }
                 committing = step.op == "commit"
                 val clicked = node.performAction(Node.ACTION_CLICK)
+                if (clicked && verify) return later(450)
                 if (committing) return finish(if (clicked) "submitted" else "unknown")
                 check(clicked)
                 advance(450)

@@ -2,7 +2,7 @@
 
 Use [private vulnerability reporting](https://github.com/omni-wellness/belay-connect-mobile/security/advisories/new).
 Omit personal details, screenshots, keys, real numbers and clinic identifiers. Supply the revision, Android version,
-synthetic steps and expected outcome. This is an experimental USB build. Disable Belay Connect Mobile in
+synthetic steps and expected outcome. This is an experimental build. Revoke hosted access under Automations if there is any uncertainty. Disable Belay Connect Mobile in
 Accessibility, disconnect the tablet and revoke debugging trust if a device or host is compromised.
 An action Android accepted may still finish. Check its destination before retrying.
 
