@@ -33,6 +33,9 @@ internal object Hosted {
 
     fun init(ctx: Context) {
         store = ctx.getSharedPreferences("routine", Context.MODE_PRIVATE)
+        store.getString("qrTarget", null)?.let {
+            pairing = TabletPairing(store.getString("qrProof", null)!!, store.getString("qrExpiry", null)!!, it)
+        }
     }
 
     private fun save(edit: SharedPreferences.Editor.() -> Unit) {
@@ -41,6 +44,10 @@ internal object Hosted {
 
     fun schedule(delay: Long = 500) {
         main.removeCallbacks(poll)
+        if (pairing != null) {
+            main.removeCallbacks(checkQr)
+            main.postDelayed(checkQr, delay)
+        }
         if (device != null && (enabled || activeId != null)) main.postDelayed(poll, delay)
     }
 
@@ -88,8 +95,103 @@ internal object Hosted {
         }
     }
 
+    var pairing: TabletPairing? = null
+        private set
+    private val checkQr = Runnable { checkPairing() }
+
+    fun showQr() {
+        if (busy || pairing != null || device != null || Desk.pending != null || Desk.review != null ||
+            Desk.followUp != null || Desk.activity?.ready() != true) return
+        pairing = TabletPairing()
+        message = ""
+        Desk.activity?.render()
+        main.postDelayed(checkQr, 1500)
+    }
+
+    fun leaveQr() {
+        main.removeCallbacks(checkQr)
+        if (pairing?.accepted == null) pairing = null
+    }
+
+    fun acceptQr(shown: TabletPairing.Offer) {
+        val session = pairing ?: return
+        if (busy || session.expired || session.offer !== shown || Desk.activity?.ready() != true ||
+            Desk.pending != null || Desk.review != null || device != null) return
+        // Persist consent for this exact reservation before the first delivery.
+        save {
+            putString("qrProof", session.proof)
+            putString("qrExpiry", session.expires)
+            putString("qrTarget", shown.id)
+        }
+        pairing = TabletPairing(session.proof, session.expires, shown.id)
+        Desk.activity?.render()
+        checkPairing()
+    }
+
+    private fun checkPairing() {
+        main.removeCallbacks(checkQr)
+        val session = pairing ?: return
+        val target = session.accepted
+        if (Desk.activity == null) return
+        if (target == null && session.expired) {
+            pairing = null
+            message = "That QR code expired. Show a new one to try again."
+            Desk.activity?.render()
+            return
+        }
+        if (busy || Desk.activity?.ready() != true || session.offer != null) {
+            main.postDelayed(checkQr, 1000)
+            return
+        }
+        val mode = when {
+            !BuildConfig.DEBUG -> "main"
+            BuildConfig.APPLICATION_ID.endsWith(".qrtest") -> "test"
+            else -> "dev"
+        }
+        val body = JSONObject().put("expires", session.expires)
+            .put("op", if (target == null) "qr_check" else "qr_link").put("device", target)
+        busy = true
+        io.execute {
+            val response = runCatching { post(session.proof, mode, body) }.getOrNull()
+            main.post result@{
+                busy = false
+                if (pairing !== session) return@result
+                val previous = session.problem
+                val id = response?.optString("device").orEmpty()
+                val key = response?.optString("token").orEmpty()
+                session.problem = ""
+                when {
+                    response == null -> session.problem = "Can’t reach Omni. Retrying…"
+                    response.optBoolean("denied") -> {
+                        save { remove("qrProof"); remove("qrExpiry"); remove("qrTarget") }
+                        pairing = null
+                        message = "This code is no longer valid. Show a new code or enter a pairing code."
+                    }
+                    target != null && id == target && key.matches(Regex("[0-9a-f]{64}")) -> {
+                        save {
+                            clear()
+                            putString("token", key)
+                            putString("device", id)
+                            putString("mode", mode)
+                        }
+                        pairing = null
+                        message = ""
+                    }
+                    target != null -> session.problem = "Checking the connection again…"
+                    session.expired -> return@result checkPairing()
+                    id.matches(Regex("[0-9a-f]{32}")) && response.optString("scope") in listOf("account", "practice") &&
+                        response.optString("practice").isNotBlank() ->
+                        session.offer = TabletPairing.Offer(id, response.getString("practice"),
+                            response.optString("owner"), response.optString("scope") == "practice")
+                }
+                if (previous != session.problem || session.offer != null || pairing == null) Desk.activity?.render()
+                if (pairing === session && Desk.activity != null) main.postDelayed(checkQr, 2500)
+            }
+        }
+    }
+
     fun pair(code: String) {
-        if (device != null || busy || Desk.pending != null || Desk.review != null) return
+        if (pairing != null || device != null || busy || Desk.pending != null || Desk.review != null) return
         val clean = code.trim().lowercase().replace("-", "").replace(" ", "")
         val mode = when {
             clean.startsWith("dev") -> "dev"

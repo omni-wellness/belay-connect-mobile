@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.1.20"
 }
 
+val tabletQrTest = providers.gradleProperty("tabletQrTest").orNull == "true"
+
 android {
     namespace = "dev.freedive"
     compileSdk = 36
@@ -18,8 +20,9 @@ android {
         create("mobile") {
             dimension = "interaction"
             applicationId = "org.omniwellness.belay.connect.mobile"
-            versionCode = 3
-            versionName = "0.2.1"
+            if (tabletQrTest) applicationIdSuffix = ".qrtest"
+            versionCode = 4
+            versionName = "0.3.0"
             minSdk = 33
         }
         create("typed") { dimension = "interaction" }
@@ -42,6 +45,7 @@ android {
         }
         getByName("testControl").java.srcDir("src/testAssistant/kotlin")
         getByName("androidTestMobile").assets.srcDir("workflows")
+        if (tabletQrTest) getByName("androidTestMobile").java.srcDir("src/qrJourney/kotlin")
         getByName("androidTestTyped").assets.srcDir("src/test/resources")
     }
 
@@ -78,6 +82,7 @@ kotlin {
 }
 
 dependencies {
+    "mobileImplementation"("com.google.zxing:core:3.5.3")
     "controlImplementation"("com.google.mlkit:genai-prompt:1.0.0")
     "controlImplementation"("com.google.mlkit:text-recognition:16.0.1")
     "controlImplementation"("com.squareup.okhttp3:okhttp:5.3.2")

@@ -1,5 +1,13 @@
 # Verification record
 
+## 0.3 QR pairing · local integration · December 29, 2026 UTC
+
+On a dedicated Samsung SM-X520, the debug app displayed a QR code. An Android test read the rendered code image into a signed local Belay session through the photo picker. The tablet confirmed the matching synthetic account. The signed session read back the same link and disconnected. This tests image decoding, not a physical camera. The temporary test build and USB forwarding were removed.
+
+A separate signed API scenario exercised Capture, both scopes, role refusal, wrong practice, malformed and expired codes, replacement, replay after a lost reply and disconnection. Typed pairing passed alongside QR on the local release build. Neither test started a call or sent a text.
+
+To reproduce the tablet portion with a disposable local Belay environment, use `./gradlew -PtabletQrTest=true assembleMobileDebug assembleMobileDebugAndroidTest`. Install the two test APKs on a dedicated device and use the QR integration scenario's temporary loopback connection. Remove both packages and the forwarding rule afterward. The standard release has no loopback mode.
+
 ## 0.2.1 reopening the app · December 29, 2026 UTC
 
 On a Samsung SM-X520 running Android 16, the signed update installed over 0.2.0 with the same signing certificate and permissions. The Home icon, accessibility access and existing synthetic USB setup survived the update.

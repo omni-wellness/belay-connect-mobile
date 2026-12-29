@@ -8,3 +8,6 @@ This fork includes Freedive, Copyright (c) 2026 Larry Wang, under the
 MIT license (LICENSE.freedive). Upstream code retains its original license.
 This fork is maintained independently. It is not a release by Larry Wang.
 Additional third-party notices are included with the relevant components.
+
+The mobile build includes ZXing Core 3.5.3, Copyright ZXing authors,
+under Apache License 2.0 (assets/licenses/LICENSE.zxing).

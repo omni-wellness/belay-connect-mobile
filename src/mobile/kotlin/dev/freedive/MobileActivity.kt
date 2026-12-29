@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -45,6 +46,7 @@ class MobileActivity : Activity() {
 
     override fun onPause() {
         if (Desk.activity === this) {
+            Hosted.leaveQr()
             Desk.activity = null
             Desk.stop()
         }
@@ -94,8 +96,9 @@ class MobileActivity : Activity() {
     private fun title(words: String) = label(words, 30f, ink, true, 20)
 
     internal fun render() {
+        val qr = Hosted.pairing
         val practice = Desk.practice
-        if (Hosted.enabled) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Hosted.enabled || qr != null) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val link = Desk.pending
         val offer = Desk.review
@@ -116,14 +119,45 @@ class MobileActivity : Activity() {
             compoundDrawablePadding = dp(12)
         }
         row(heading, 0)
-        if (practice != null && Hosted.device == null) label(practice, 15f, muted, top = 8)
+        if (practice != null && Hosted.device == null && qr == null) label(practice, 15f, muted, top = 8)
         when {
+            qr != null -> {
+                val offer = qr.offer
+                when {
+                    qr.accepted != null -> title("Checking your connection…")
+                    offer != null -> {
+                        title("Link this tablet?")
+                        label(offer.practice, 22f, ink, true)
+                        label(if (offer.shared) "Practice default" else "My account")
+                        if (offer.owner.isNotBlank()) label(offer.owner)
+                        label(offer.id.takeLast(8).uppercase(), 28f, teal, true)
+                        label("Check that the name and number match Omni. Routines stay off until you start them.")
+                        action("Link tablet", primary = true) { Hosted.acceptQr(offer) }
+                    }
+                    else -> {
+                        title("Scan with Omni")
+                        label("Open Capture in Omni or choose Scan tablet in Belay. Point the camera at this code.")
+                        row(ImageView(this).apply {
+                            setImageBitmap(qr.image)
+                            contentDescription = "Tablet pairing QR code"
+                            adjustViewBounds = true
+                            maxHeight = dp(300)
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                        }, 8)
+                        label("Valid for five minutes. Keep this screen open.")
+                    }
+                }
+                if (qr.problem.isNotBlank()) label(qr.problem, 16f, red)
+                if (qr.accepted == null) action("Cancel") { Hosted.leaveQr(); render() }
+            }
             TabletControls.active == null -> {
-                title("Allow tablet control")
-                label("In Accessibility, open Installed apps and turn on Belay Connect Mobile. Then return here to connect your clinic.")
+                title(if (Hosted.device == null) "Allow tablet control" else "Tablet connected")
+                Hosted.device?.let { label("Tablet " + it.takeLast(8), 18f, ink, true) }
+                label("To use this tablet, turn on Belay Connect Mobile in Accessibility under Installed apps.")
                 action("Open Accessibility", primary = true) {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 }
+                if (Hosted.device != null) action("Disconnect tablet") { Hosted.disconnect() }
             }
             Hosted.device != null -> {
                 title(if (Hosted.enabled) "Routines are on" else "Tablet connected")
@@ -144,7 +178,6 @@ class MobileActivity : Activity() {
             }
             practice == null -> {
                 title("Connect your tablet")
-                label("Plug this tablet into your clinic computer and start pairing from Belay. Keep this screen open to review the request.")
             }
             offer != null -> {
                 val job = offer.job
@@ -183,19 +216,12 @@ class MobileActivity : Activity() {
                 action("Disconnect") { note = ""; Desk.disconnect() }
             }
         }
-        if (TabletControls.active != null && Hosted.device == null && link == null && offer == null && follow == null) {
-            label("Clinic routines", 20f, ink, true, 24)
-            label("Enter the code from Tools › Automations. Linking pauses USB control. Only connect to your clinic.")
+        if (qr == null && Hosted.device == null && link == null && offer == null && follow == null) {
+            action("Show QR code", primary = true) { Hosted.showQr() }
+            label("Scan with Omni to link your account or practice.")
+            if (practice != null) label("Linking pauses USB control.", 15f)
             if (Hosted.message.isNotEmpty()) label(Hosted.message, 16f, red, true)
-            val entry = EditText(this).apply {
-                hint = "Pairing code"
-                isSingleLine = true
-                isSaveEnabled = false
-                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            }
-            row(entry, 8)
-            action("Link clinic", primary = true) { Hosted.pair(entry.text.toString()) }
+            if (TabletControls.active != null) manualPairing()
         }
         setContentView(ScrollView(this).apply {
             isFillViewport = true
@@ -205,5 +231,18 @@ class MobileActivity : Activity() {
                 addView(card, FrameLayout.LayoutParams(width, -2, Gravity.CENTER))
             })
         })
+    }
+
+    private fun manualPairing() {
+        label("Or enter a code from Belay › Automations.", 15f)
+        val entry = EditText(this).apply {
+            hint = "Pairing code"
+            isSingleLine = true
+            isSaveEnabled = false
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        row(entry, 8)
+        action("Link clinic") { Hosted.pair(entry.text.toString()) }
     }
 }

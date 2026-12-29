@@ -4,6 +4,20 @@
 
 Hermes can propose a data-only workflow. Signed-in staff can link their own account tablet. A practice manager can also link the practice default and approve unattended routines in their own signed session. The existing Automations worker owns recurrence. The Android device owns its foreground, control checks and local receipt. The USB adapter is a separate option for interactive tasks and local testing. It requires per-request review and is unavailable while a hosted link exists.
 
+## QR pairing
+
+The unlinked tablet generates a random 32-byte proof and a five-minute expiry. It displays only `belay-tablet:1:<Unix expiry>:<SHA-256 of qr:expiry:proof>` with lowercase hexadecimal proof and digest. The code contains no endpoint, account, device credential or instructions. The release uses the production API for QR. Debug uses DEV, with loopback reserved for the dedicated test variant.
+
+| State | Writer, guard and effect |
+|---|---|
+| Showing | The foreground app presents the challenge and checks for a matching request. Cancel, leaving the screen before confirmation or expiry drops the proof. |
+| Pending | A signed Capture or Belay user requests an account link, or a manager requests a practice link. The service reserves the unlinked slot for at most five minutes. An identical retry returns the same reservation. Replacement changes its identity. |
+| Reviewing | Only a matching proof reveals the practice, owner, scope and reservation to the tablet. The person checks the displayed details and matching suffix. A scan alone grants no access. |
+| Confirming | The app stores consent for that exact reservation before submitting the proof. The service rechecks eligibility, identity and expiry before first redemption. A changed or expired request cannot link. |
+| Linked | The app saves the returned credential and clears the proof. A lost reply can be recovered for the same proof and reservation on reopen. A disconnected device cannot recover its old link. Routine pickup stays disabled until enabled separately. |
+
+[TabletQr](formal/TabletQr.tla) checks one challenge, two reservations, both scopes, one expiry, cancellation and eventual readback under fair expiry and readback. Networking, scanner accuracy, credential storage and authorization decisions require separate integration checks.
+
 ## Hosted routines
 
 A person requests a one-use code for their selected connection in Automations. Redemption replaces the short-lived code with a random device credential. The server keeps credential hashes. The app stores its credential in app-private preferences. Backups are disabled. The release app permits only the Belay production and development API origins and refuses redirects. A debug-only build can reach a disposable loopback API through USB. Pairing permits pickup only after a person enables routines on the tablet.

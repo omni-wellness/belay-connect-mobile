@@ -2,7 +2,7 @@
 
 Teach Belay a task once, then run its saved steps on a clinic-owned Android tablet. The model can write the workflow. The tablet opens the app, uses its visible controls and checks the result. A routine can repeat those steps with fresh inputs without invoking a model.
 
-**Version 0.2.1 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. A matching Belay API, worker and workspace must be available for hosted use. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
+**Version 0.3.0 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. A matching Belay API, worker and workspace must be available for hosted use. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
 
 ## Reopen the app
 
@@ -10,10 +10,21 @@ On a Samsung tablet, swipe up from Home to open Apps. Press and hold **Belay Con
 
 If you switched apps, you can also tap **Belay Connect Mobile** in **Recent apps**. The preview hides the screen contents. If you were entering a pairing code, enter it again when you return.
 
+## Link your tablet
+
+Open **Belay Connect Mobile** and tap **Show QR code**. Keep the code on screen. It expires in five minutes.
+
+- **Omni Capture** — Sign in to the correct practice, open Capture and tap **Scan tablet**. Take a photo of the code. Choose **Link to my account** or, for a shared clinic tablet, **Use as practice default → Link as practice default**.
+- **An open Belay session** — Go to **Tools → Automations → Clinic tablet** and choose **My account** or **Practice default**. Select **Scan tablet** or **Choose photo**, then **Request tablet link**.
+
+Check the practice, account, connection type and eight characters on the tablet against Omni. If they match, tap **Link tablet** and wait for Omni to confirm. Only a practice manager can set a shared default. Pairing leaves routines off.
+
+If you switch away before confirming or the code expires, show a fresh code and scan again. For manual setup, enable control as described below, choose **Get pairing code** in Automations, enter it in the app and tap **Link clinic**. Keep codes out of chat.
+
 ## Approve a routine once
 
-1. Open **Tools → Automations → Clinic tablet**. Choose **My account** for a personal tablet. A practice manager can choose **Practice default** for a clinic tablet that runs unattended jobs. Select **Get pairing code**. On a dedicated device, enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**. Read the disclosure before enabling control.
-2. Enter the five-minute code in the app. Keep it out of chat. Match the tablet number to the one in Automations. Tap **Start routines** once. Keep the device secured, charged and unlocked with the app in front. This mode keeps the screen awake. It does not unlock the device, take over a different foreground app or run after force-stop.
+1. On the dedicated tablet, read the disclosure and enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**.
+2. Tap **Start routines** once. Keep the device secured, charged and unlocked with the app in front. This mode keeps the screen awake. It does not unlock the device, take over a different foreground app or run after force-stop.
 3. Ask Belay to prepare a routine using a known set of controls. For example, “Every weekday at 8 AM Eastern, open Samsung Calculator on our clinic tablet and check that the formula box is visible.” The model can save a parameterized draft using `office tablet propose`. Saving leaves it paused.
 4. In **Automations**, choose **Review tablet routine**. Verify the tablet, app, timing, exact steps, account and which fields can change on each run. Choose **Approve routine and start schedule**. The existing worker starts each due occurrence without calling a model or requiring a new tap.
 5. Use **Pause** to suspend one schedule or **Revoke approval** to withdraw permission. **Pause routines** on the device suspends local pickup. **Stop Belay** interrupts current work. Inspect the destination before resuming an uncertain task. Disconnect in Automations when retiring a device.

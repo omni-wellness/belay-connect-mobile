@@ -73,7 +73,7 @@ internal object Desk {
 
     fun receive(data: JSONObject): String {
         if (storageFailed) return "unknown"
-        if (Hosted.device != null) return "refused"
+        if (Hosted.device != null || Hosted.pairing != null) return "refused"
         if (!current() && (pending != null || review != null)) stop("expired")
         val op = data.getString("op")
         val link = Link(data.getString("practice"), data.getString("key"))
