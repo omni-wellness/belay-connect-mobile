@@ -1,0 +1,1 @@
+{"title":"Use Calculator","package":"com.sec.android.app.popupcalculator","inputs":{},"steps":[{"op":"visible","target":"id:calc_edt_formula"}]}

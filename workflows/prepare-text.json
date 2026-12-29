@@ -1,0 +1,13 @@
+{
+  "title":"Prepare a text","package":"com.google.android.apps.messaging",
+  "inputs":{"number":"phone","message":"text"},
+  "steps":[
+    {"op":"block","if":"text:Sign In"},
+    {"op":"tap","target":"text:Start chat"},
+    {"op":"fill","target":"id:recipient_text_view","input":"number"},
+    {"op":"select","target":"id:contact_name","input":"number"},
+    {"op":"expect","target":"id:conversation_title","input":"number"},
+    {"op":"fill","target":"id:compose_message_text","input":"message"},
+    {"op":"expect","target":"id:compose_message_text","input":"message"}
+  ]
+}

@@ -1,0 +1,8 @@
+name: belay-mobile
+version: 0.1.0
+description: Save tablet workflows and hand a clinic-approved assignment to a local Android tablet.
+author: Omni Wellness
+provides_tools:
+  - tablet_save
+  - delegate_tablet
+  - tablet_controls

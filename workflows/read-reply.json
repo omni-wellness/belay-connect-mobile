@@ -1,0 +1,10 @@
+{
+  "title":"Read one reply","package":"com.spruce.messenger",
+  "inputs":{"clinic_line":"phone","number":"phone","reminder":"text"},
+  "steps":[
+    {"op":"expect","target":"id:sender_line","input":"clinic_line"},
+    {"op":"expect","target":"id:conversation_title","input":"number"},
+    {"op":"match","target":"id:incoming_text","after":"id:outgoing_text","input":"reminder",
+     "choices":{"1":"confirm_requested","2":"cancel_requested","STOP":"opt_out_requested"}}
+  ]
+}

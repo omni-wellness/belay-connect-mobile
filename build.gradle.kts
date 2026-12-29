@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "dev.freedive"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -14,6 +15,13 @@ android {
 
     flavorDimensions += "interaction"
     productFlavors {
+        create("mobile") {
+            dimension = "interaction"
+            applicationId = "org.omniwellness.belay.connect.mobile"
+            versionCode = 1
+            versionName = "0.1.0"
+            minSdk = 33
+        }
         create("typed") { dimension = "interaction" }
         create("assistant") {
             dimension = "interaction"
@@ -33,6 +41,7 @@ android {
             res.srcDir("src/assistant/res")
         }
         getByName("testControl").java.srcDir("src/testAssistant/kotlin")
+        getByName("androidTestMobile").assets.srcDir("workflows")
         getByName("androidTestTyped").assets.srcDir("src/test/resources")
     }
 

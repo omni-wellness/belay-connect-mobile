@@ -1,0 +1,42 @@
+name: Belay Connect Mobile
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew assembleMobileRelease lintMobileRelease assembleMobileDebugAndroidTest
+      - name: Check mobile permissions and notices
+        run: |
+          apk=$(find build/outputs/apk/mobile/release -name '*.apk' -print -quit)
+          permissions=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$apk")
+          echo "$permissions"
+          ! grep -q 'uses-permission:' <<< "$permissions"
+          for file in NOTICE LICENSE.md LICENSE.freedive; do
+            unzip -p "$apk" "assets/licenses/$file" | cmp "$file" -
+          done
+      - name: Check workflow library
+        run: |
+          python3 -m compileall -q adapter routines qa
+          for file in workflows/*.json; do
+            python3 -m adapter.mobile --link "$RUNNER_TEMP/qa/link.json" save < "$file"
+          done
+      - name: Check the two-request model
+        working-directory: formal
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+          java -XX:+UseParallelGC -jar "$RUNNER_TEMP/tla2tools.jar" Tablet

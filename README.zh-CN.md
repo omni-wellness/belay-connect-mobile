@@ -54,4 +54,4 @@
 
 [使用指南](https://github.com/LarryWg/freedive/blob/v0.7.0-beta.1/docs/pip-workspace.md) · [实时语音和屏幕共享](https://github.com/LarryWg/freedive/blob/v0.7.0-beta.1/docs/custom-models.md#live-sessions) · [测试版源码](https://github.com/LarryWg/freedive/tree/v0.7.0-beta.1) · [稳定版下载](https://github.com/LarryWg/freedive/releases/latest)
 
-[官网](https://larrywg.github.io/freedive/) · [早期演示](https://larrywg.github.io/freedive/#how) · [Android 构建](docs/ANDROID.md) · [故障排查](docs/troubleshooting.md) · [参与开发](.github/CONTRIBUTING.md) · [安全](.github/SECURITY.md) · [MIT](LICENSE)
+[官网](https://larrywg.github.io/freedive/) · [早期演示](https://larrywg.github.io/freedive/#how) · [Android 构建](docs/ANDROID.md) · [故障排查](docs/troubleshooting.md) · [参与开发](.github/CONTRIBUTING.md) · [安全](.github/SECURITY.md) · [MIT](LICENSE.freedive)

@@ -1,0 +1,10 @@
+<resources>
+    <string name="belay_service">After you review a task, Belay can open Phone or Messages, fill in the number or text and check the screen. It can also use Clock and Calculator. Turn this off to stop app control.</string>
+    <style name="Mobile" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F6F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#09665C</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

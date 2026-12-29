@@ -1,0 +1,34 @@
+# Verification record
+
+December 29, 2026 UTC · Android 16 · Samsung SM-X520 · synthetic tablet-demo practice · local USB
+
+The signed mobile 0.1.0 preview was installed on a physical tablet. The independent APK readback matched SHA-256 `33cd175b877aa5184496c7f858f772eaefef44a872b7a14a0afda3aedc327599`. No direct SMS or call permissions were declared.
+
+| Check | Result |
+|---|---|
+| Hermes plugin | Discovered the plugin in a disposable profile, serialized the three tool schemas, saved the examples twice with stable hashes and refused an unassigned run. |
+| Physical controller | Used Android instrumentation and UiAutomation temporarily. Pairing, wrong-key refusal, Stop before Clock, duplicate Stop and restart readback passed. Calculator reached the foreground and its formula control was observed. |
+| Phone | The local Hermes tool loaded a saved version. Samsung Phone showed the exact fictional number. A separate UI observation confirmed it and cleared the field. Replays reused the receipt and changed inputs conflicted. |
+| Recurring task | The same workflow loaded as a pinned Belay WorkflowSkill in an isolated profile. Hermes created, paused, resumed and ran a script-only job with a fresh fictional number. Independent readback and cleanup passed. A repeated run produced no new action or notification. The job and profile were removed. This exercised the scheduler runner directly, without waiting for a wall-clock tick. |
+| Messages | Google Messages reached Sign In. The controller stopped and another observation confirmed the button. No message was typed into a signed-in conversation or sent. |
+| Reply decisions | The Android parser and matching code processed synthetic ordered observations with 1, 2, earlier replies, duplicates, conflicting answers, unexpected text and a different yes/no mapping. This is logic coverage only. Spruce was absent. Its selectors require mapping on an authorized test account. |
+| Limits | Android Accessibility was disabled during the test. The temporary screen transport exercised the same runner and real apps, without the normal service overlay. No real call, contact, message, delivery, patient write or appointment update. No live model judgment, hosted Ask, production deployment or browser certification. |
+
+The authoring and dispatch choices were scripted. The SDK used the actual Hermes registry, Responses adapter and tool handler at `ea0c2b820bd30bace020a3791d8aef0b44002e0d`. The workflow snapshot came from Belay workspace source `41542d6efdb89551e3a979f81e1fad62f6125afb`. No private Belay runtime files are bundled here.
+
+## Reproduce
+
+Use the [build prerequisites](README.md), a dedicated synthetic test profile, no paired messaging account, a blank Samsung dial pad and one USB tablet. Use the same signing key for the app and instrumentation. Keep all link files outside the checkout. On a fresh development device install both debug APKs. For a release target build and sign both for the matching variant. The test leaves the app installed. Remove only the temporary test package you installed.
+
+```sh
+./gradlew assembleMobileRelease lintMobileRelease assembleMobileDebugAndroidTest
+python3 -m unittest discover -q
+(cd formal && java -jar "$TLA_JAR" Tablet)
+# In the Hermes environment, with this checkout and the Belay workflow_skills module on PYTHONPATH
+python3 qa/plugin.py
+python3 qa/usb.py /private/test/profile/link.json
+```
+
+[Physical scenario](src/androidTestMobile/kotlin/dev/freedive/TabletJourney.kt) · [Host scenario](qa/usb.py) · [Script-only job](qa/cron_trial.py) · [Protocol and modeling limits](PROTOCOL.md)
+
+Two early test failures mattered. Android's text index missed web-based buttons, so the independent observer now traverses the visible controls. A staff disposition could advance before host readback. Preparation and submission now have distinct outcomes. The final replay checks the durable observation after a restart. Release lint passed with warnings. The original Freedive smoke suite passed 115 checks. The two-request TLC run explored 1,550 distinct states without a violation.

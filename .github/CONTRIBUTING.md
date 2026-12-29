@@ -1,4 +1,11 @@
-# Contributing to Freedive
+# Contributing to Belay Connect Mobile
+
+Use fictional data and a dedicated test device. Describe the reviewed action, its confirmation and the independent
+readback. Include at least one refusal. Keep private assignment files, credentials, device IDs and screen contents
+out of the repository. Changes to this fork use [PolyForm Noncommercial 1.0.0](../LICENSE.md).
+For the original project, see [Freedive](../FREEDIVE.md).
+
+# Upstream Freedive contribution guide
 
 Start with a regression test for one of the [example commands](../docs/ANDROID.md#try-a-command). For a new permission, model or cross-app action, open an issue describing the user benefit, data flow and refusal behavior first.
 
@@ -9,4 +16,4 @@ Start with a regression test for one of the [example commands](../docs/ANDROID.m
 
 For a [model provider](../docs/custom-models.md), test model selection, credential isolation, cancellation and malformed replies. Use a synthetic server for automated tests. Verify that switching providers resets screen consent, prevents further requests to the previous server and preserves the [action limits](../docs/control-commands.md#pause-review-and-stop).
 
-Contributions are under the [MIT license](../LICENSE). Keep third-party notices intact and identify the origin and license of new dependencies. See [project memory](../AGENTS.md) for the shared execution contract.
+Contributions are under the [MIT license](../LICENSE.freedive). Keep third-party notices intact and identify the origin and license of new dependencies. See [project memory](../AGENTS.md) for the shared execution contract.
