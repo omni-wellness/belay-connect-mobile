@@ -6,13 +6,15 @@ Teach Belay a task once, then run its saved steps on a clinic-owned Android tabl
 
 ## Approve a routine once
 
-1. In a workspace with mobile support, a practice manager opens **Tools → Automations → Clinic tablet → Get pairing code**. On a dedicated device, enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**. Read the disclosure before enabling control.
+1. Open **Tools → Automations → Clinic tablet**. Choose **My account** for a personal tablet. A practice manager can choose **Practice default** for a clinic tablet that runs unattended jobs. Select **Get pairing code**. On a dedicated device, enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**. Read the disclosure before enabling control.
 2. Enter the five-minute code in the app. Keep it out of chat. Match the tablet number to the one in Automations. Tap **Start routines** once. Keep the device secured, charged and unlocked with the app in front. This mode keeps the screen awake. It does not unlock the device, take over a different foreground app or run after force-stop.
 3. Ask Belay to prepare a routine using a known set of controls. For example, “Every weekday at 8 AM Eastern, open Samsung Calculator on our clinic tablet and check that the formula box is visible.” The model can save a parameterized draft using `office tablet propose`. Saving leaves it paused.
 4. In **Automations**, choose **Review tablet routine**. Verify the tablet, app, timing, exact steps, account and which fields can change on each run. Choose **Approve routine and start schedule**. The existing worker starts each due occurrence without calling a model or requiring a new tap.
 5. Use **Pause** to suspend one schedule or **Revoke approval** to withdraw permission. **Pause routines** on the device suspends local pickup. **Stop Belay** interrupts current work. Inspect the destination before resuming an uncertain task. Disconnect in Automations when retiring a device.
 
-Each manager can pair one tablet. A routine can accept a new patient, number and message each time. The review lists these fields. Keep the clinic line fixed and include a step to verify it in the app. Changing the workflow, fixed values, timing or tablet requires a new approval.
+Each account can have one private tablet. The practice can also have one shared tablet. When both are linked, a new routine offers the practice default first. A manager can choose the account tablet instead before approving. Each approval stays with that exact tablet. Disconnecting it pauses its routines and clears their approvals, including those another manager approved on a shared tablet. A replacement needs fresh approval. The other tablet keeps its own routines.
+
+Unattended jobs can run with the staff workspace closed. The tablet needs a network connection and **Start routines** enabled. A routine can accept a new patient, number and message each time. The review lists these fields. Keep the clinic line fixed and include a step to verify it in the app. Changing the workflow, fixed values, timing or tablet requires a new approval.
 
 For example, ask Belay to prepare a draft whenever a reminder arrives. Mark patient, phone and message as changing fields. Keep the sending account fixed. Each incoming reminder supplies its own values and a stable event ID. A retry with the same ID cannot create another run. Belay can process each item as it arrives or take one at each scheduled time. An empty queue skips the scheduled run. Pausing in Automations clears outstanding items. Inspect any uncertain result before resuming. Try the [synthetic search example](adapter/tablet-author/SKILL.md#synthetic-search-example) first.
 
@@ -22,7 +24,7 @@ The [Phone workflow](workflows/prepare-call.json) uses a number supplied for tha
 
 The [reply example](workflows/read-reply.json) keeps the choices in the workflow. For example, a clinic might ask for **1 to confirm** or **2 to cancel**. The workflow checks the clinic line and conversation, finds the exact outgoing reminder and classifies a single visible reply after it. It can return a confirmation request, cancellation request, opt-out request, no visible response or a need for review. It cannot change an appointment. A downstream owner must verify the correct appointment and authorization before any action.
 
-**Spruce is an example, not a verified integration.** Its sample selectors are placeholders. Use a dedicated test account and replace them with observed IDs. Never assume that a button exists, a thread is complete, a message arrived or a reply uniquely identifies a visit. Names, numbers, message text and credentials do not belong in saved workflows.
+**The Spruce example is unverified.** Its sample selectors are placeholders. Use a dedicated test account and replace them with observed IDs. Never assume that a button exists, a thread is complete, a message arrived or a reply uniquely identifies a visit. Names, numbers, message text and credentials do not belong in saved workflows.
 
 ## Develop locally over USB
 

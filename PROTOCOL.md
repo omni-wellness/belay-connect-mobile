@@ -2,13 +2,15 @@
 
 ## Owners
 
-Hermes can propose a data-only workflow. Only a practice manager can link a tablet and grant a schedule in their own signed session. The existing Automations worker owns recurrence. The Android device owns its foreground, control checks and local receipt. The USB adapter is a separate option for interactive tasks and local testing. It requires per-request review and is unavailable while a hosted link exists.
+Hermes can propose a data-only workflow. Signed-in staff can link their own account tablet. A practice manager can also link the practice default and approve unattended routines in their own signed session. The existing Automations worker owns recurrence. The Android device owns its foreground, control checks and local receipt. The USB adapter is a separate option for interactive tasks and local testing. It requires per-request review and is unavailable while a hosted link exists.
 
 ## Hosted routines
 
-A practice manager requests a one-use code in Automations. Redemption replaces the short-lived code with a random device credential. The server keeps credential hashes. The app stores its credential in app-private preferences. Backups are disabled. The release app permits only the Belay production and development API origins and refuses redirects. A debug-only build can reach a disposable loopback API through USB. Pairing permits pickup only after a person enables routines on the tablet.
+A person requests a one-use code for their selected connection in Automations. Redemption replaces the short-lived code with a random device credential. The server keeps credential hashes. The app stores its credential in app-private preferences. Backups are disabled. The release app permits only the Belay production and development API origins and refuses redirects. A debug-only build can reach a disposable loopback API through USB. Pairing permits pickup only after a person enables routines on the tablet.
 
-An approval pins the owner, organization, device, routine, timing, fixed inputs, typed variable fields and canonical workflow together. The owner reviews the current revision. Ordinary update calls cannot replace an approved tablet program. Pausing preserves the approval and cancels waiting items. Revocation, deletion and disconnection stop future dispatch and cancel outstanding work. Reconnection creates a new device identity.
+The account connection belongs to one person in one practice. The shared connection belongs to the practice. Managers can approve their own routines on it. The shared tablet receives one job at a time across managers. Each owner sees only their own routines. A new routine offers the shared tablet first when both are available. The manager can select their personal tablet instead before approval.
+
+An approval pins the owner, organization, device, connection type, routine, timing, fixed inputs, typed variable fields and canonical workflow together. The owner reviews the current revision. Ordinary update calls cannot replace an approved tablet program. Pausing preserves the approval and cancels waiting items. Revocation, deletion and disconnection stop future dispatch and cancel outstanding work. Disconnecting a shared tablet affects every manager’s routines on it. A job never switches to a different tablet automatically. Reconnection creates a new device identity and requires fresh approval.
 
 | Stage | Owner and transition |
 |---|---|

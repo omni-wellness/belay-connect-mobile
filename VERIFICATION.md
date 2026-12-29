@@ -1,5 +1,15 @@
 # Verification record
 
+## 0.2 hosted production · December 29, 2026 UTC
+
+A synthetic Provider signed in through the public dashboard and opened Belay in Google Chrome. Belay saved the supplied [Samsung Phone search workflow](adapter/tablet-author/SKILL.md#synthetic-search-example) paused for review. A clinic-owned Samsung SM-X520 on Android 16, running the signed 0.2.0 build, linked to **My account**, disconnected, then linked as the **Practice default**. Each link was verified independently.
+
+The reviewer approved one routine with three changing fields. A second signed Ask queued two different synthetic names, fictional numbers and messages. The tester closed the workspace and confirmed it was closed before enabling routine pickup on the tablet. The tablet remained online. Both items finished without a further approval or a model call during replay. An independent Android observer matched all six values in order in the search box.
+
+After reopening Belay, the tester verified the unchanged approval and two completed runs. Repeating the first event ID left the count at two. The tester revoked the grant, removed the routine, disconnected the tablet and removed the observer.
+
+This test covered the production service using synthetic data only. It used a supplied workflow and preselected inputs. No message was sent, no call was made, and no patient record was used. Live replies, delivery, and Spruce conversation handling remain unverified.
+
 ## 0.2 hosted DEV · December 29, 2026 UTC
 
 A signed synthetic Provider session in hosted DEV asked Belay to propose the supplied [search workflow](adapter/tablet-author/SKILL.md#synthetic-search-example). The live model saved one paused routine. In Google Chrome the reviewer paired a Samsung SM-X520 running the signed 0.2.0 release on Android 16, reviewed all three changing fields and approved once. Routines were enabled once on the device.
@@ -18,7 +28,7 @@ A dedicated Samsung SM-X520 running Android 16 was connected through the real Ac
 - In a separate native Ask, the real sandbox ran the tablet command to propose and list a paused routine. The server returned only a summary. The public mobile build and service each have a bounded two-occurrence protocol model. The mobile model explored 13,330 states and the hosted model explored 107.
 - Spruce reached its account screen. No provider account, live conversation, call, delivery, appointment change or patient data was used. The optional post-submit readback has not been validated in a messaging app. A successful app launch does not establish an ability to reach a contact.
 
-These checks cover a disposable local stack. Production HTTPS, mobile enrollment in a deployed clinic and real model judgment are unverified. The release build has no loopback option. It declares only the Internet permission. The user also has to enable Accessibility in Android settings.
+These local checks used a disposable stack. The hosted checks above cover production HTTPS and enrollment. They leave live clinical decision-making untested. The release build has no loopback option. It declares only the Internet permission. The user also has to enable Accessibility in Android settings.
 
 ## 0.1 USB preview
 
