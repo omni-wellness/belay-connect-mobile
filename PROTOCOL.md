@@ -8,14 +8,15 @@ Hermes can propose a data-only workflow. Only a practice manager can link a tabl
 
 A practice manager requests a one-use code in Automations. Redemption replaces the short-lived code with a random device credential. The server keeps credential hashes. The app stores its credential in app-private preferences. Backups are disabled. The release app permits only the Belay production and development API origins and refuses redirects. A debug-only build can reach a disposable loopback API through USB. Pairing permits pickup only after a person enables routines on the tablet.
 
-An approval pins the owner, organization, device, routine, schedule, inputs and canonical workflow together. The owner reviews the current revision. Ordinary update calls cannot replace an approved tablet program. Pausing preserves the approval. Revocation, deletion and disconnection stop future dispatch and cancel outstanding work. Reconnection creates a new device identity.
+An approval pins the owner, organization, device, routine, timing, fixed inputs, typed variable fields and canonical workflow together. The owner reviews the current revision. Ordinary update calls cannot replace an approved tablet program. Pausing preserves the approval and cancels waiting items. Revocation, deletion and disconnection stop future dispatch and cancel outstanding work. Reconnection creates a new device identity.
 
 | Stage | Owner and transition |
 |---|---|
 | Proposed | A signed, attended Ask or automation proposal saves a paused routine. A stale review or different owner cannot approve it. |
 | Approved | The manager accepts the displayed version once. The worker checks current entitlement and the grant when due. Missed days do not produce a backlog of sends. |
+| Awaiting | The signed owner supplies one complete set of variable values for an approved routine. Its event ID identifies that item across repeats. Reusing the ID with different data fails. Items are taken in arrival order, with up to 100 outstanding per routine. |
 | Ready | One durable scheduled occurrence. An offline tablet misses the work after the pickup window. |
-| Issued | The device polls over HTTPS. The service commits one ticket before returning data. A repeat poll cannot take the same work. |
+| Issued | The device polls over HTTPS. The service commits one ticket and clears the pending values from the run before returning data. Fixed inputs stay on the approved workflow. A repeat poll cannot take the same work. |
 | Acting | The device records the id before launch and rechecks the grant online before launch and each effectful step. A keypad sequence is one step. Stop, changed controls and loss of access interrupt work. A press already authorized can race a later revocation. |
 | Closed | The device reports a short result. Duplicate receipts are quiet. A lost receipt can be reported again without repeating the action. An expired issued task pauses the schedule for reconciliation. An unissued task can expire without an effect. |
 

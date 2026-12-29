@@ -1,6 +1,14 @@
 # Verification record
 
-## 0.2 hosted routines · December 29, 2026 UTC
+## 0.2 hosted DEV · December 29, 2026 UTC
+
+A signed synthetic Provider session in hosted DEV asked Belay to propose the supplied [search workflow](adapter/tablet-author/SKILL.md#synthetic-search-example). The live model saved one paused routine. In Google Chrome the reviewer paired a Samsung SM-X520 running the signed 0.2.0 release on Android 16, reviewed all three changing fields and approved once. Routines were enabled once on the device.
+
+The signed owner API supplied two synthetic cases and repeated each request with its original event ID. The hosted worker dispatched exactly two runs over HTTPS. Neither replay invoked a model or asked for approval. A separate Android observer saw the two names, two fictional phone numbers and two messages in order in Samsung Phone’s search field. The workflow cleared the field between values. Both receipts reported that the app opened. The observer supplied the independent evidence of the typed values.
+
+The test revoked the grant, deleted the test routine, disconnected the tablet and removed the observer. This check covered on-arrival execution with a supplied workflow and synthetic inputs. It did not exercise patient selection, a conversation, Spruce, delivery, a call, a chart change or production. Send and Call stayed untouched.
+
+## 0.2 local hosted routines · December 29, 2026 UTC
 
 A dedicated Samsung SM-X520 running Android 16 was connected through the real Accessibility service. The debug build used a temporary USB loopback route to the local Belay API. The browser ran the built Hub against the API, PostgreSQL, the normal worker and the pinned Hermes client. All identities and inputs were synthetic. The model responses were scripted.
 

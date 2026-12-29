@@ -2,17 +2,19 @@
 
 Teach Belay a task once, then run its saved steps on a clinic-owned Android tablet. The model can write the workflow. The tablet opens the app, uses its visible controls and checks the result. A routine can repeat those steps with fresh inputs without invoking a model.
 
-**Version 0.2 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. The hosted service and web changes are under review. The public app alone cannot enable them. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
+**Version 0.2 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. A matching Belay API, worker and workspace must be available for hosted use. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
 
 ## Approve a routine once
 
 1. In a workspace with mobile support, a practice manager opens **Tools → Automations → Clinic tablet → Get pairing code**. On a dedicated device, enable Belay Connect Mobile in **Settings → Accessibility → Installed apps**. Read the disclosure before enabling control.
 2. Enter the five-minute code in the app. Keep it out of chat. Match the tablet number to the one in Automations. Tap **Start routines** once. Keep the device secured, charged and unlocked with the app in front. This mode keeps the screen awake. It does not unlock the device, take over a different foreground app or run after force-stop.
 3. Ask Belay to prepare a routine using a known set of controls. For example, “Every weekday at 8 AM Eastern, open Samsung Calculator on our clinic tablet and check that the formula box is visible.” The model can save a parameterized draft using `office tablet propose`. Saving leaves it paused.
-4. In **Automations**, choose **Review tablet routine**. Verify the tablet, app, schedule, exact steps, account, destination and values. Choose **Approve routine and start schedule**. The existing worker starts each due occurrence without calling a model or requiring a new tap.
+4. In **Automations**, choose **Review tablet routine**. Verify the tablet, app, timing, exact steps, account and which fields can change on each run. Choose **Approve routine and start schedule**. The existing worker starts each due occurrence without calling a model or requiring a new tap.
 5. Use **Pause** to suspend one schedule or **Revoke approval** to withdraw permission. **Pause routines** on the device suspends local pickup. **Stop Belay** interrupts current work. Inspect the destination before resuming an uncertain task. Disconnect in Automations when retiring a device.
 
-The first version supports one paired tablet per practice manager. An approval covers one fixed set of values. A different recipient, message, schedule or program needs a new proposal and approval. The same reusable definition can supply many proposals. A repeatedly checked conversation is a single workflow. Choosing a new contact from a live roster is outside that approval.
+Each manager can pair one tablet. A routine can accept a new patient, number and message each time. The review lists these fields. Keep the clinic line fixed and include a step to verify it in the app. Changing the workflow, fixed values, timing or tablet requires a new approval.
+
+For example, ask Belay to prepare a draft whenever a reminder arrives. Mark patient, phone and message as changing fields. Keep the sending account fixed. Each incoming reminder supplies its own values and a stable event ID. A retry with the same ID cannot create another run. Belay can process each item as it arrives or take one at each scheduled time. An empty queue skips the scheduled run. Pausing in Automations clears outstanding items. Inspect any uncertain result before resuming. Try the [synthetic search example](adapter/tablet-author/SKILL.md#synthetic-search-example) first.
 
 ## One version, many requests
 
