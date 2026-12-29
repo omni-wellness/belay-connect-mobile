@@ -2,7 +2,13 @@
 
 Teach Belay a task once, then run its saved steps on a clinic-owned Android tablet. The model can write the workflow. The tablet opens the app, uses its visible controls and checks the result. A routine can repeat those steps with fresh inputs without invoking a model.
 
-**Version 0.2 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. A matching Belay API, worker and workspace must be available for hosted use. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
+**Version 0.2.1 · experimental, synthetic data only.** Hosted routines use a paired clinic tablet and an approval in Belay Automations. USB sessions still preview each individual request. A matching Belay API, worker and workspace must be available for hosted use. [Test evidence](VERIFICATION.md) · [Protocol](PROTOCOL.md) · [Authoring](adapter/tablet-author/SKILL.md)
+
+## Reopen the app
+
+On a Samsung tablet, swipe up from Home to open Apps. Press and hold **Belay Connect Mobile**, then tap **Add to Home**. The icon stays on Home even after you swipe the app away.
+
+If you switched apps, you can also tap **Belay Connect Mobile** in **Recent apps**. The preview hides the screen contents. If you were entering a pairing code, enter it again when you return.
 
 ## Approve a routine once
 

@@ -31,6 +31,8 @@ class MobileActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Keep the app reachable in Recents without showing codes or request details.
+        setRecentsScreenshotEnabled(false)
     }
 
     override fun onResume() {

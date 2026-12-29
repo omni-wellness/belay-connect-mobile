@@ -1,6 +1,7 @@
 package dev.freedive
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.ActivityManager
 import android.app.UiAutomation
 import android.content.Intent
 import android.os.Bundle
@@ -33,8 +34,13 @@ class TabletJourney {
     }
 
     private fun launch() {
-        context.startActivity(Intent(context, MobileActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val launch = requireNotNull(context.packageManager.getLaunchIntentForPackage(mobile))
+        check(launch.hasCategory(Intent.CATEGORY_LAUNCHER))
+        context.startActivity(launch)
         waitFor("tablet app") { ui.rootInActiveWindow?.packageName?.toString() == mobile }
+        val task = context.getSystemService(ActivityManager::class.java).appTasks
+            .single { it.taskInfo.baseIntent.component == launch.component }
+        check(task.taskInfo.baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS == 0)
         SystemClock.sleep(400)
     }
 

@@ -18,8 +18,8 @@ android {
         create("mobile") {
             dimension = "interaction"
             applicationId = "org.omniwellness.belay.connect.mobile"
-            versionCode = 2
-            versionName = "0.2.0"
+            versionCode = 3
+            versionName = "0.2.1"
             minSdk = 33
         }
         create("typed") { dimension = "interaction" }

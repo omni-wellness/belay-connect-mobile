@@ -1,5 +1,11 @@
 # Verification record
 
+## 0.2.1 reopening the app · December 29, 2026 UTC
+
+On a Samsung SM-X520 running Android 16, the signed update installed over 0.2.0 with the same signing certificate and permissions. The Home icon, accessibility access and existing synthetic USB setup survived the update.
+
+After switching to Home, tapping the Belay card in Recent apps returned to **Ready for a request**. Swiping away the card removed the Android task. Tapping the Home icon then created a new task and returned to the same ready screen. The secure window flag remained active. An incomplete synthetic pairing code cleared when returning from Recent apps. No pairing request, hosted routine, message or call was submitted.
+
 ## 0.2 hosted production · December 29, 2026 UTC
 
 A synthetic Provider signed in through the public dashboard and opened Belay in Google Chrome. Belay saved the supplied [Samsung Phone search workflow](adapter/tablet-author/SKILL.md#synthetic-search-example) paused for review. A clinic-owned Samsung SM-X520 on Android 16, running the signed 0.2.0 build, linked to **My account**, disconnected, then linked as the **Practice default**. Each link was verified independently.
