@@ -1,5 +1,18 @@
 # Verification record
 
+## 0.3.0 QR pairing · December 30, 2026 UTC
+
+The signed [0.3.0 build](https://github.com/omni-wellness/belay-connect-mobile/tree/083fc3e9b8e356f65eecfb5697688d83236bc370) updated the existing Home shortcut on a Samsung SM-X520 running Android 16. The original signing identity and tablet control permission were preserved. A dedicated synthetic Provider signed in through the public dashboard and opened a fresh Belay session in each browser.
+
+| Production browser | Belay session, My account | Omni Capture, Practice default |
+|---|---|---|
+| Google Chrome | Matched, linked and disconnected | Matched, linked and disconnected |
+| Mozilla Firefox | Matched, linked and disconnected | Matched, linked and disconnected |
+
+Each pass used a new QR image rendered by the tablet, transferred by USB to the photo picker. The confirmation characters matched before approval. The tablet and a separate signed readback agreed on the connection. After disconnection, the test workspace closed and an independent readback found zero linked test tablets. Routines stayed off. No text or call was initiated.
+
+In DEV the session scanner also decoded the tablet image from a controlled video stream. Physical camera optics remain untested. The tablet test used a temporary observer signed for the test device. After removing it, Android showed the control service as enabled but disconnected. Reinstalling the same signed APK restored the connection. A normal launch from Home and the USB readiness check both passed.
+
 ## 0.3 QR pairing · local integration · December 29, 2026 UTC
 
 On a dedicated Samsung SM-X520, the debug app displayed a QR code. An Android test read the rendered code image into a signed local Belay session through the photo picker. The tablet confirmed the matching synthetic account. The signed session read back the same link and disconnected. This tests image decoding, not a physical camera. The temporary test build and USB forwarding were removed.
